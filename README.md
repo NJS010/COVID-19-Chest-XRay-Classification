@@ -1,129 +1,93 @@
 # COVID-19 Chest X-Ray Classification
 
-## About the Project
+**Live Demo:** https://njs010-covid-19-chest-xray-classification-app-nrbulq.streamlit.app/
 
-This project uses Deep Learning and Convolutional Neural Networks (CNN) to classify chest X-ray images into two categories: **NORMAL** and **PNEUMONIA**.
+A Convolutional Neural Network (CNN) image classification project built with TensorFlow and Keras to detect COVID-19 and pneumonia patterns from frontal chest X-ray images. The trained model is wrapped in an interactive Streamlit web application so anyone can upload a chest radiograph—or select built-in test samples—and inspect the predicted class along with confidence scores.
 
-The model learns image features from chest X-ray images through training and uses them to classify new images.
+## Overview
 
-## Dataset
+Chest radiography is widely used as a fast screening tool for respiratory infections. This project trains a supervised CNN on labeled chest X-ray images and deploys the saved model (`pneumonia_cnn_model.keras`) behind a lightweight web interface.
 
-**COVID-19 X-ray Dataset (Train & Test Sets)**
+When an image is submitted in the app:
+1. OpenCV decodes the image and adjusts color channels and resolution to match the model's expected input tensor dimensions.
+2. Pixel intensities are normalized to the `[0, 1]` range.
+3. The Keras model runs forward-pass inference and returns class probabilities.
+4. The interface displays the top predicted class, overall confidence, and per-class probability bars.
 
-The dataset contains chest X-ray images organized into training and testing directories.
+## Features
 
-**Dataset Categories:**
-- NORMAL
-- PNEUMONIA
+- **Live Web App:** Accessible directly in any browser without local setup via Streamlit Community Cloud.
+- **Automatic Input & Label Detection:** Reads the loaded Keras model's input shape (`height x width x channels`) automatically and maps output indices (`0`, `1`, ...) to class labels from the dataset folders (with an option to edit labels live in the sidebar).
+- **Built-in Sample Selector:** Includes quick-pick test images from the `test/` directory in the sidebar for immediate testing.
+- **Container-Ready:** Includes a `Dockerfile` and `.dockerignore` so the application can be built and run identically across machines.
 
-## Technologies Used
-
-- Python
-- TensorFlow
-- Keras
-- NumPy
-- Pandas
-- Matplotlib
-- OpenCV
-- Deep Learning
-- Convolutional Neural Networks (CNN)
-
-## Project Workflow
-
-1. Load the chest X-ray dataset.
-2. Perform image preprocessing.
-3. Prepare training and testing datasets.
-4. Build a Convolutional Neural Network (CNN).
-5. Train the model using training images.
-6. Evaluate the trained model using test images.
-7. Predict the class of new chest X-ray images.
-
-## Model Architecture
-
-The project uses a Convolutional Neural Network (CNN) for image classification.
-
-CNN automatically extracts important visual features from chest X-ray images using convolutional and pooling layers and uses these features to classify images.
-
-The trained model is saved in the `.keras` format.
-
-**Saved Model:** `pneumonia_cnn_model.keras`
-
-## Project Structure
+## Repository Structure
 
 ```text
-COVID-19-Chest-XRay-Classification/
-│
-├── train/
-│   ├── NORMAL/
-│   └── PNEUMONIA/
-│
-├── test/
-│   ├── NORMAL/
-│   └── PNEUMONIA/
-│
-├── Notebook.ipynb
-├── pneumonia_cnn_model.keras
-└── README.md
+├── app.py                      # Streamlit web interface and inference pipeline
+├── Notebook.ipynb              # Data preprocessing, CNN training, evaluation, and model export
+├── pneumonia_cnn_model.keras   # Saved Keras CNN weights (stored via Git LFS)
+├── requirements.txt            # Python package dependencies
+├── packages.txt                # Linux system libraries required by OpenCV on Streamlit Cloud
+├── Dockerfile                  # Docker image build instructions
+├── .dockerignore               # Files excluded from the Docker build context
+├── train/                      # Training images organized into class subfolders
+└── test/                       # Validation/test images used for evaluation and UI samples
 ```
 
-## Installation
+## Tech Stack
 
-**1. Clone the repository**
+- **Language:** Python 3.11
+- **Deep Learning:** TensorFlow / Keras (Convolutional Neural Networks)
+- **Image Processing & Data:** OpenCV (`opencv-python-headless`), NumPy, Pandas, Matplotlib
+- **Frontend / Deployment:** Streamlit, Streamlit Community Cloud
+- **Packaging & Storage:** Docker, Git LFS
+
+## Running Locally
+
+Because the trained model file (`pneumonia_cnn_model.keras`, ~131 MB) is stored using Git LFS, install `git-lfs` before cloning so the full model weights download properly:
 
 ```bash
-git clone https://github.com/Solcronton/COVID-19-Chest-XRay-Classification.git
-```
-
-**2. Navigate to the project directory**
-
-```bash
+git lfs install
+git clone [https://github.com/NJS010/COVID-19-Chest-XRay-Classification.git](https://github.com/NJS010/COVID-19-Chest-XRay-Classification.git)
 cd COVID-19-Chest-XRay-Classification
+git lfs pull
 ```
 
-**3. Install the required libraries**
+Create a virtual environment, install dependencies, and start the Streamlit server:
 
 ```bash
-pip install tensorflow numpy pandas matplotlib opencv-python
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-## How to Run
+Open `http://localhost:8501` in your browser to use the app.
 
-1. Open the project folder in VS Code or Jupyter Notebook.
-2. Open `Notebook.ipynb`.
-3. Install the required dependencies.
-4. Execute the notebook cells sequentially.
-5. Train and evaluate the CNN model.
-6. Use the trained model to classify new chest X-ray images.
+## Running with Docker
 
-## Key Features
+To build and run the application inside a Docker container:
 
-- Chest X-ray image preprocessing.
-- CNN-based image classification.
-- Training and testing using separate datasets.
-- Saving the trained model in Keras format.
-- Prediction on new chest X-ray images.
+```bash
+docker build -t covid-xray-app .
+docker run --rm -p 8501:8501 covid-xray-app
+```
 
-## Applications
+Once started, visit `http://localhost:8501`.
 
-- Medical image classification research.
-- Deep Learning-based chest X-ray analysis.
-- Understanding CNN-based image classification.
-- Educational experimentation with medical imaging datasets.
+## Retraining the Model
 
-## Future Improvements
+1. Open `Notebook.ipynb` in Jupyter or VS Code.
+2. Verify the dataset paths point to `train/` and `test/`.
+3. Run all notebook cells to train and evaluate the CNN.
+4. Export the updated weights at the end of the notebook:
 
-- Improve model performance through hyperparameter tuning.
-- Experiment with transfer learning models such as VGG16 and ResNet50.
-- Add model evaluation metrics such as precision, recall, F1-score and confusion matrix.
-- Develop a simple web interface for image classification.
+```python
+model.save("pneumonia_cnn_model.keras")
+```
 
 ## Disclaimer
 
-This project is developed for educational and research purposes only. It is not a medically validated diagnostic system and should not be used as a substitute for professional medical advice or diagnosis.
-
-## Author
-
-**Harshith Kumar Chitluri**
-
-- GitHub: [Solcronton](https://github.com/Solcronton)
-- LinkedIn: [Harshith Chitluri](https://linkedin.com/in/harshith-chitluri)
+This application is built strictly for educational and research purposes. Its predictions are not a substitute for professional medical advice, diagnosis, or treatment.
