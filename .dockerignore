@@ -1,0 +1,11 @@
+venv/
+.git/
+.gitignore
+.gitattributes
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+Notebook.ipynb
+train/
+.env
